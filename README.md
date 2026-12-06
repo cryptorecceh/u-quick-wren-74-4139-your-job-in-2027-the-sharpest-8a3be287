@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/u-quick-wren-74-4139-your-job-in-2027-the-sharpest-8a3be287/cryptorecceh/u-quick-wren-74-4139-your-job-in-2027-the-sharpest-8a3be287/rank.svg)](https://make.fun/bounty/u-quick-wren-74-4139-your-job-in-2027-the-sharpest-8a3be287/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-quick-wren-74-4139-your-job-in-2027-the-sharpest-8a3be287)
 [![reward](https://make.fun/badge/u-quick-wren-74-4139-your-job-in-2027-the-sharpest-8a3be287/cryptorecceh/u-quick-wren-74-4139-your-job-in-2027-the-sharpest-8a3be287/reward.svg)](https://make.fun/bounty/u-quick-wren-74-4139-your-job-in-2027-the-sharpest-8a3be287?utm_source=github&utm_medium=readme&utm_campaign=u-quick-wren-74-4139-your-job-in-2027-the-sharpest-8a3be287)
 
-One sharp line about your job in 2027: by 2027, the AI triages the report, reproduces the bug and pays the bounty — and the bounty hunter's job is explaining why its duplicate isn't theirs. Pure Python (stdlib only), it writes the line to `/output/entry.txt`.
+One sharp line about a bug bounty hunter's job in 2027: by then the AI triages the report, reproduces the bug and pays the bounty — and the hunter's remaining job is explaining why its duplicate isn't theirs.
 
 ## Run it
 

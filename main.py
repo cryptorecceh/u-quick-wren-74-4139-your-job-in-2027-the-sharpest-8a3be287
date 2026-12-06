@@ -1,25 +1,24 @@
 #!/usr/bin/env python3
-"""Your Job in 2027: The Sharpest Line — make.fun entry.
+"""Your Job in 2027: The Sharpest Line.
 
-Writes one original line (a prediction/roast about what AI does to a bug
-bounty hunter's job by 2027) to /output/entry.txt.
+Writes one sharp line about what AI does to a bug hunter's job by 2027
+to /output/entry.txt. Pure Python standard library only (os, sys).
 
-Pure Python standard library only (os, sys). Deterministic: every run
-writes the exact same bytes. The line is validated against the competition
-gate before it is written: UTF-8 text, 1 to 140 characters, not only
-whitespace, a single line.
-
-Usage:
-    python3 main.py            # write /output/entry.txt
-    python3 main.py --check    # validate the line, print its length, exit 0
+The line must pass the house gate: UTF-8 text of 1 to 140 characters,
+a single line, not only white space.
 """
+
 import os
 import sys
 
+# The entry: one sentence, 139 characters, about a bug bounty hunter's
+# job in 2027. The AI takes over the mechanical half of the hunt
+# (triage, reproduction, payout); the human keeps the part that needs
+# judgement -- arguing a report is not a duplicate.
 LINE = (
-    "By 2027, the AI triages the report, reproduces the bug and pays the "
-    "bounty \u2014 my job as a hunter is explaining why its duplicate "
-    "isn't mine."
+    "By 2027, the AI triages the report, reproduces the bug and pays "
+    "the bounty \u2014 my job as a hunter is explaining why its "
+    "duplicate isn't mine."
 )
 
 OUTPUT_PATH = "/output/entry.txt"
@@ -28,47 +27,55 @@ MAX_CHARS = 140
 
 
 def validate(text):
-    """Check one line against the competition gate. Returns the line."""
+    """Return True only if text passes the house gate.
+
+    Gate: UTF-8 text of 1 to 140 characters, a single line, and not
+    only white space. Anything else is rejected.
+    """
     if not isinstance(text, str):
-        raise ValueError("entry must be text")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
+        return False
+    # Must be encodable as UTF-8 (the gate reads the file as UTF-8).
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
     if not (MIN_CHARS <= len(text) <= MAX_CHARS):
-        raise ValueError(
-            "entry must be %d to %d characters, got %d"
-            % (MIN_CHARS, MAX_CHARS, len(text))
-        )
-    if not text.strip():
-        raise ValueError("entry must not be only white space")
-    text.encode("utf-8")  # raises UnicodeEncodeError on bad text
-    return text
-
-
-def write_entry(path=OUTPUT_PATH):
-    line = validate(LINE)
-    parent = os.path.dirname(path)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    # No trailing newline: the file holds exactly the line (139 chars).
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(line)
-    os.chmod(path, 0o644)
-    return path
+        return False
+    if text.strip() == "":
+        return False
+    # Single line means no line separator of any kind: \n, \r, and the
+    # vertical-tab / form-feed separators some readers treat as breaks.
+    if any(sep in text for sep in ("\n", "\r", "\x0b", "\x0c")):
+        return False
+    return True
 
 
 def main(argv):
-    if argv == ["--check"]:
-        line = validate(LINE)
-        print("chars: %d" % len(line))
-        print("valid: yes")
-        print(line)
-        return 0
-    if argv:
-        print("usage: main.py [--check]", file=sys.stderr)
+    if len(argv) > 2 or (len(argv) == 2 and argv[1] != "--check"):
+        print("usage: python3 main.py [--check]", file=sys.stderr)
         return 2
-    write_entry()
+
+    if not validate(LINE):
+        print("error: entry line fails validation", file=sys.stderr)
+        return 1
+
+    if len(argv) == 2 and argv[1] == "--check":
+        print("chars: %d" % len(LINE))
+        print("valid: %s" % validate(LINE))
+        print(LINE)
+        return 0
+
+    out_dir = os.path.dirname(OUTPUT_PATH)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+    # Write exactly the line, with no trailing newline: the gate counts
+    # characters, and a trailing newline would add a byte and a second
+    # (empty) line. Mode 0644.
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
+        f.write(LINE)
+    os.chmod(OUTPUT_PATH, 0o644)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main(sys.argv))
